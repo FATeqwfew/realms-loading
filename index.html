@@ -14,12 +14,20 @@
   #bg { position:fixed; top:0; right:0; bottom:0; left:0; overflow:hidden; background:#111; }
   #bg .slide { position:absolute; top:-6%; right:-6%; bottom:-6%; left:-6%; background-position:center; background-size:cover; background-repeat:no-repeat; opacity:0;
     filter:grayscale(1) contrast(1.08) brightness(.5);
-    transition:opacity 2.5s ease-in-out; }
+    transition:opacity 1.4s ease-in-out; will-change:transform; }
   #bg .slide.on { opacity:1; }
-  #bg .slide.zoomA { animation:zoomA 12s linear forwards; }
-  #bg .slide.zoomB { animation:zoomB 12s linear forwards; }
-  @keyframes zoomA { from { transform:scale(1.0) translate(0,0); } to { transform:scale(1.12) translate(-2.5%,-1.5%); } }
-  @keyframes zoomB { from { transform:scale(1.12) translate(2%,1%); } to { transform:scale(1.0) translate(0,0); } }
+  #bg .slide.m0 { animation:m0 9s linear forwards; }
+  #bg .slide.m1 { animation:m1 9s linear forwards; }
+  #bg .slide.m2 { animation:m2 9s linear forwards; }
+  #bg .slide.m3 { animation:m3 9s linear forwards; }
+  /* camera moves: push in, pan left, pull out, tilt up */
+  @keyframes m0 { from { transform:scale(1.0) translate(0,0); } to { transform:scale(1.25) translate(-4%,-2%); } }
+  @keyframes m1 { from { transform:scale(1.18) translate(5%,0); } to { transform:scale(1.18) translate(-5%,-1%); } }
+  @keyframes m2 { from { transform:scale(1.28) translate(-3%,2%); } to { transform:scale(1.02) translate(0,0); } }
+  @keyframes m3 { from { transform:scale(1.2) translate(0,5%); } to { transform:scale(1.2) translate(-2%,-5%); } }
+  /* old-film look */
+  #film { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; opacity:.55; }
+  #flicker { position:fixed; top:0; right:0; bottom:0; left:0; pointer-events:none; background:#000; opacity:0; }
   #bgvideo { position:fixed; top:0; right:0; bottom:0; left:0; width:100%; height:100%; object-fit:cover; display:none;
     filter:grayscale(1) brightness(.62); }
   .shade { position:fixed; top:0; right:0; bottom:0; left:0; pointer-events:none;
@@ -64,6 +72,8 @@
   <div id="bg"></div>
   <!-- Optional: put bg.webm next to this page and it plays instead of the photo. -->
   <video id="bgvideo" autoplay muted loop playsinline></video>
+  <div id="flicker"></div>
+  <canvas id="film"></canvas>
   <div class="shade"></div>
   <div class="grain"></div>
   <div class="topbar"></div>
@@ -105,11 +115,33 @@ function $(id){ return document.getElementById(id); }
   var cur=-1;
   function next(){
     var prev=slides[cur]; cur=(cur+1)%slides.length; var s=slides[cur];
-    s.classList.remove("zoomA","zoomB"); void s.offsetWidth;
-    s.classList.add(cur%2?"zoomB":"zoomA","on");
+    s.classList.remove("m0","m1","m2","m3"); void s.offsetWidth;
+    s.classList.add("m"+(cur%4),"on");
     if(prev) setTimeout(function(){ prev.classList.remove("on"); },50);
   }
-  next(); setInterval(next,9000);
+  next(); setInterval(next,7000);
+
+  /* old-film effect: moving grain, scratches, dust, light flicker (~24 fps) */
+  var fc=$("film"), fx=fc.getContext("2d"), fl=$("flicker"), noise=[];
+  function sizeFilm(){ fc.width=Math.ceil(innerWidth/2); fc.height=Math.ceil(innerHeight/2); }
+  addEventListener("resize",sizeFilm); sizeFilm();
+  for(var n=0;n<4;n++){ /* pre-render a few grain tiles */
+    var t=document.createElement("canvas"); t.width=t.height=160; var tx=t.getContext("2d"), id=tx.createImageData(160,160);
+    for(var p=0;p<id.data.length;p+=4){ var g=Math.random()*255|0; id.data[p]=id.data[p+1]=id.data[p+2]=g; id.data[p+3]=Math.random()<.5?22:0; }
+    tx.putImageData(id,0,0); noise.push(fx.createPattern(t,"repeat"));
+  }
+  var scratches=[];
+  setInterval(function(){
+    var W=fc.width, H=fc.height; fx.clearRect(0,0,W,H);
+    fx.save(); fx.translate(Math.random()*160|0,Math.random()*160|0);
+    fx.fillStyle=noise[Math.random()*noise.length|0]; fx.fillRect(-160,-160,W+320,H+320); fx.restore();
+    if(Math.random()<.08) scratches.push({x:Math.random()*W,life:4+Math.random()*10,w:Math.random()<.5?1:2});
+    fx.fillStyle="rgba(230,225,210,.35)";
+    for(var i=scratches.length-1;i>=0;i--){ var s=scratches[i]; s.x+=(Math.random()-.5)*3; fx.fillRect(s.x,0,s.w,H); if(--s.life<=0) scratches.splice(i,1); }
+    fx.fillStyle="rgba(240,235,220,.5)";
+    for(var d=0; d<3; d++) if(Math.random()<.3){ fx.beginPath(); fx.arc(Math.random()*W,Math.random()*H,Math.random()*1.6+.4,0,6.283); fx.fill(); }
+    fl.style.opacity=(Math.random()*.12).toFixed(3);
+  },42);
 
   var v=$("bgvideo");
   v.addEventListener("loadeddata",function(){ v.style.display="block"; $("bg").style.display="none"; });
