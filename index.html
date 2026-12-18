@@ -81,12 +81,12 @@
 
   <img class="logo" src="logo.png" alt="Realms Networks">
   <h1>Realms Networks</h1>
-  <div class="date" id="date">Berlin · 17. December 1942 · Serious Roleplay</div>
+  <div class="date" id="date">Berlin · 17. December 1945 · Serious Roleplay</div>
   <div class="server" id="servername">Realms Networks | WW2RP</div>
   <div class="meta" id="meta">Map: rp_realms_berlin_og</div>
 
-  <div class="photo p1"><div style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/a/a8/Bundesarchiv_Bild_183-H27779%2C_Berlin%2C_Flakturm_am_Zoo.jpg')"></div><span>Flakturm am Zoo, 1942</span></div>
-  <div class="photo p2"><div style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/f/fc/Bundesarchiv_Bild_146-1988-092-32%2C_Neue_Reichskanzlei_%28cropped%29.jpg')"></div><span>Neue Reichskanzlei, Voßstraße</span></div>
+  <div class="photo p1"><div style="background-image:url('img/p1_flak.jpg')"></div><span>Flakturm am Zoo, 1945</span></div>
+  <div class="photo p2"><div style="background-image:url('img/p2_kanzlei.jpg')"></div><span>Neue Reichskanzlei, Voßstraße</span></div>
 
   <div class="progress">
     <div class="prow"><span id="status">Connecting to server...</span><span id="pct">0%</span></div>
@@ -100,17 +100,9 @@ function $(id){ return document.getElementById(id); }
 
 (function(){
   var m=["January","February","March","April","May","June","July","August","September","October","November","December"], d=new Date();
-  $("date").textContent="Berlin · "+d.getDate()+". "+m[d.getMonth()]+" 1942 · Serious Roleplay";
+  $("date").textContent="Berlin · "+d.getDate()+". "+m[d.getMonth()]+" 1945 · Serious Roleplay";
   /* background slideshow: WWII-era German buildings, crossfading with slow zoom */
-  var W="https://upload.wikimedia.org/wikipedia/commons/", T="https://thumb.wikimedia.org/wikipedia/commons/thumb/";
-  var pics=[
-    T+"b/be/Reichsluftfahrtministerium_-_Ministry_of_Aviation_postcard%2C_Berlin_late_1930s._%2850002957607%29.jpg/1920px-Reichsluftfahrtministerium_-_Ministry_of_Aviation_postcard%2C_Berlin_late_1930s._%2850002957607%29.jpg",
-    T+"c/c2/Berlin_Vossstrasse_-_Reichskanzelei_posted_1943_%2849976346073%29.jpg/1920px-Berlin_Vossstrasse_-_Reichskanzelei_posted_1943_%2849976346073%29.jpg",
-    W+"5/5a/Bundesarchiv_Bild_183-K1216-501%2C_Berlin%2C_Neue_Reichskanzlei%2C_Marmorgalerie.jpg",
-    T+"b/bd/Berlin_-_Brandenburger_Tor_im_Festschuck_1930s_%2850160730192%29.jpg/1920px-Berlin_-_Brandenburger_Tor_im_Festschuck_1930s_%2850160730192%29.jpg",
-    W+"a/a6/Bundesarchiv_Bild_183-R82532%2C_Berlin%2C_Olympia-Stadion_%28Luftaufnahme%29.jpg",
-    W+"5/5d/Bundesarchiv_Bild_183-1992-0407-518%2C_Berlin%2C_Neue_Reichskanzlei%2C_Galerie.jpg"
-  ];
+  var pics=["img/bg1_rlm.jpg","img/bg2_voss.jpg","img/bg3_marmor.jpg","img/bg4_tor.jpg","img/bg5_stadion.jpg","img/bg6_galerie.jpg"];
   var slides=pics.map(function(u){ var s=document.createElement("div"); s.className="slide"; s.style.backgroundImage="url('"+u+"')"; $("bg").appendChild(s); return s; });
   var cur=-1;
   function next(){
